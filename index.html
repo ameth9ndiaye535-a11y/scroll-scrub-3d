@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scroll Scrub • Modélisation 3D</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0a0a0f;
+      color: #e8e8e8;
+      overflow-x: hidden;
+    }
+
+    /* Canvas 3D fixe */
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    /* Contenu qui scroll */
+    .scroll-content {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    section {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8%;
+      pointer-events: none;
+    }
+
+    .text-block {
+      max-width: 520px;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .text-block.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 1.2rem;
+      background: linear-gradient(135deg, #ffffff, #a0a0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: #b0b0c0;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      z-index: 100;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* Indicateur de scroll */
+    .scroll-hint {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      font-size: 0.9rem;
+      color: #888;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar" id="progress"></div>
+  <div class="scroll-hint" id="hint">↓ Scroll</div>
+
+  <div id="canvas-container"></div>
+
+  <div class="scroll-content">
+    <!-- Section 1 -->
+    <section>
+      <div class="text-block" data-index="0">
+        <h1>Modélisation 3D</h1>
+        <p>Un objet prend forme sous tes yeux. Chaque pixel de scroll fait avancer la sculpture.</p>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section>
+      <div class="text-block" data-index="1">
+        <h1>Scroll Scrub</h1>
+        <p>Le mouvement n’est plus linéaire. Tu contrôles le temps de l’animation avec ton doigt ou ta molette.</p>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section>
+      <div class="text-block" data-index="2">
+        <h1>Storytelling</h1>
+        <p>Le récit se dévoile au rythme de ta descente. L’objet tourne, s’approche, se révèle.</p>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section>
+      <div class="text-block" data-index="3">
+        <h1>Immersion</h1>
+        <p>La caméra se rapproche. Les détails apparaissent. Tu es maintenant à l’intérieur de la forme.</p>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section>
+      <div class="text-block" data-index="4">
+        <h1>Fin de parcours</h1>
+        <p>Tu as parcouru toute la timeline. L’objet t’appartient maintenant.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    // === Setup Three.js ===
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0a0f);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Lumières
+    const ambientLight = new THREE.AmbientLight(0x404060, 0.6);
+    scene.add(ambientLight);
+
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    directionalLight.position.set(5, 8, 5);
+    scene.add(directionalLight);
+
+    const pointLight = new THREE.PointLight(0x6366f1, 1.5, 20);
+    pointLight.position.set(-3, 2, 4);
+    scene.add(pointLight);
+
+    // === Géométrie principale (objet 3D) ===
+    const geometry = new THREE.TorusKnotGeometry(1.2, 0.38, 180, 24);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x8b5cf6,
+      metalness: 0.7,
+      roughness: 0.25,
+      emissive: 0x1e1b4b,
+      emissiveIntensity: 0.15
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    // Deuxième objet plus petit
+    const geo2 = new THREE.OctahedronGeometry(0.55, 0);
+    const mat2 = new THREE.MeshStandardMaterial({
+      color: 0x22d3ee,
+      metalness: 0.9,
+      roughness: 0.15
+    });
+    const mesh2 = new THREE.Mesh(geo2, mat2);
+    mesh2.position.set(2.2, 1.1, 0);
+    scene.add(mesh2);
+
+    // Particules de fond
+    const particlesGeo = new THREE.BufferGeometry();
+    const particlesCount = 400;
+    const posArray = new Float32Array(particlesCount * 3);
+    for (let i = 0; i < particlesCount * 3; i++) {
+      posArray[i] = (Math.random() - 0.5) * 25;
+    }
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particlesMat = new THREE.PointsMaterial({
+      size: 0.035,
+      color: 0x6366f1,
+      transparent: true,
+      opacity: 0.6
+    });
+    const particles = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particles);
+
+    // === Scroll logic ===
+    let scrollProgress = 0;
+
+    function updateFromScroll() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      scrollProgress = Math.min(Math.max(scrollTop / docHeight, 0), 1);
+
+      // Barre de progression
+      document.getElementById('progress').style.width = (scrollProgress * 100) + '%';
+
+      // Cache le hint après le premier scroll
+      if (scrollProgress > 0.02) {
+        document.getElementById('hint').style.opacity = '0';
+      }
+
+      // === SCRUB 3D ===
+      mesh.rotation.x = scrollProgress * Math.PI * 2.2;
+      mesh.rotation.y = scrollProgress * Math.PI * 3.5;
+
+      mesh.position.z = scrollProgress * -2.5;
+      mesh.scale.setScalar(1 + scrollProgress * 0.45);
+
+      mesh2.rotation.x = -scrollProgress * Math.PI * 4;
+      mesh2.rotation.z = scrollProgress * Math.PI * 2;
+      mesh2.position.x = 2.2 - scrollProgress * 3.5;
+      mesh2.position.y = 1.1 - scrollProgress * 0.8;
+
+      camera.position.z = 6 - scrollProgress * 2.8;
+      camera.position.y = scrollProgress * 0.9;
+      camera.lookAt(0, 0, 0);
+
+      particles.rotation.y = scrollProgress * 0.6;
+    }
+
+    // Texte qui apparaît
+    const textBlocks = document.querySelectorAll('.text-block');
+    function updateTexts() {
+      textBlocks.forEach((block, i) => {
+        const sectionStart = i / textBlocks.length;
+        const sectionEnd = (i + 1) / textBlocks.length;
+        if (scrollProgress >= sectionStart - 0.05 && scrollProgress <= sectionEnd + 0.1) {
+          block.classList.add('visible');
+        } else {
+          block.classList.remove('visible');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      updateFromScroll();
+      updateTexts();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      mesh.rotation.z += 0.002;
+      renderer.render(scene, camera);
+    }
+
+    updateFromScroll();
+    updateTexts();
+    animate();
+  </script>
+</body>
+</html>
