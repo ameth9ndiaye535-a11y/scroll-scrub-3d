@@ -1,299 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scroll Scrub • Modélisation 3D</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b10">
+  <meta name="description" content="NDIAYE DIGITAL — Construction, architecture, rénovation, immobilier et modélisation 3D.">
+  <title>NDIAYE DIGITAL — Construire demain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: #0a0a0f;
-      color: #e8e8e8;
-      overflow-x: hidden;
-    }
-
-    /* Canvas 3D fixe */
-    #canvas-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-
-    canvas {
-      display: block;
-    }
-
-    /* Contenu qui scroll */
-    .scroll-content {
-      position: relative;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    section {
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 8%;
-      pointer-events: none;
-    }
-
-    .text-block {
-      max-width: 520px;
-      opacity: 0;
-      transform: translateY(40px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    .text-block.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    h1 {
-      font-size: clamp(2.2rem, 5vw, 3.8rem);
-      font-weight: 700;
-      line-height: 1.15;
-      margin-bottom: 1.2rem;
-      background: linear-gradient(135deg, #ffffff, #a0a0ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    p {
-      font-size: 1.15rem;
-      line-height: 1.7;
-      color: #b0b0c0;
-    }
-
-    .progress-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #6366f1, #a855f7);
-      z-index: 100;
-      width: 0%;
-      transition: width 0.1s linear;
-    }
-
-    /* Indicateur de scroll */
-    .scroll-hint {
-      position: fixed;
-      bottom: 40px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-      font-size: 0.9rem;
-      color: #888;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      animation: bounce 2s infinite;
-    }
-
-    @keyframes bounce {
-      0%, 100% { transform: translateX(-50%) translateY(0); }
-      50% { transform: translateX(-50%) translateY(8px); }
-    }
+    :root{--bg:#080b10;--panel:#101720;--gold:#d6b477;--gold2:#f1d9a5;--text:#f4f2ed;--muted:#a7afb9;--line:rgba(255,255,255,.13);--pad:clamp(22px,7vw,108px)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
+    #scene{position:fixed;inset:0;z-index:0;pointer-events:none}#scene canvas{display:block;width:100%;height:100%}
+    .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+    .progress{position:fixed;z-index:20;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),#fff0c8)}
+    header{position:fixed;z-index:15;top:0;left:0;width:100%;padding:22px var(--pad);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid transparent;transition:.3s}header.scrolled{background:rgba(8,11,16,.82);backdrop-filter:blur(18px);border-color:var(--line)}
+    .brand{font:800 15px Manrope,sans-serif;letter-spacing:.19em}.brand span{color:var(--gold)}nav{display:flex;gap:30px;align-items:center;font-size:12px;color:#d1d3d5;letter-spacing:.08em;text-transform:uppercase}.nav-cta,.btn{border:1px solid rgba(214,180,119,.65);padding:12px 18px;color:var(--gold2);font-size:11px;letter-spacing:.13em;text-transform:uppercase;background:rgba(10,13,18,.45);transition:.25s}.nav-cta:hover,.btn:hover{background:var(--gold);color:#111}
+    .lang{border:0;background:transparent;color:var(--gold2);cursor:pointer;font-size:11px;letter-spacing:.1em}.menu{display:none;background:none;border:1px solid var(--line);color:white;padding:8px}
+    main{position:relative;z-index:2}.chapter{min-height:100vh;display:flex;align-items:center;padding:130px var(--pad);position:relative}.chapter-inner{width:min(560px,100%);pointer-events:auto}.eyebrow{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:12px;margin-bottom:24px}.eyebrow:before{content:"";width:32px;height:1px;background:var(--gold)}h1,h2,h3{font-family:Manrope,sans-serif;margin:0;letter-spacing:-.045em}h1{font-size:clamp(48px,8vw,104px);line-height:.98;font-weight:600;max-width:800px}h1 em,h2 em{font-style:normal;color:var(--gold2)}h2{font-size:clamp(38px,5.4vw,68px);line-height:1.04;font-weight:600}p{color:var(--muted);font-size:15px;line-height:1.85;max-width:490px}.hero p{margin:30px 0}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}.btn.primary{background:var(--gold);color:#111}.scroll-note{position:absolute;bottom:34px;left:var(--pad);font-size:9px;letter-spacing:.24em;color:#9ca5af;text-transform:uppercase;display:flex;gap:14px;align-items:center}.scroll-note:before{content:"";width:42px;height:1px;background:var(--gold)}
+    .right{margin-left:auto}.center{text-align:center;margin:auto}.center p{margin:22px auto}.chapter .ghost{font:800 clamp(90px,20vw,250px) Manrope,sans-serif;position:absolute;right:4vw;bottom:2vh;color:rgba(255,255,255,.025);pointer-events:none;letter-spacing:-.09em}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:7vw;align-items:center;width:100%}.service-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:30px}.service{padding:22px;border:1px solid var(--line);background:rgba(11,16,23,.65);backdrop-filter:blur(8px);min-height:145px}.service small{color:var(--gold);font-size:10px;letter-spacing:.15em}.service h3{font-size:18px;margin:14px 0 7px}.service p{font-size:12px;margin:0;line-height:1.6}
+    .stats{display:flex;gap:36px;margin-top:35px}.stat strong{display:block;color:var(--gold2);font:600 30px Manrope}.stat span{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+    .project-panel{border:1px solid var(--line);background:linear-gradient(140deg,rgba(22,31,42,.84),rgba(9,13,19,.65));padding:clamp(25px,5vw,55px);backdrop-filter:blur(14px);max-width:520px}.project-panel h3{font-size:25px;margin:15px 0}.project-panel p{font-size:13px}
+    .contact-wrap{width:min(920px,100%);display:grid;grid-template-columns:1fr 1fr;gap:7vw}.form{display:grid;gap:13px}.form input,.form textarea,.form select{width:100%;padding:15px 16px;color:white;background:rgba(255,255,255,.045);border:1px solid var(--line);outline:none}.form input:focus,.form textarea:focus,.form select:focus{border-color:var(--gold)}.form textarea{min-height:115px;resize:vertical}.form select option{background:#101720}.form button{cursor:pointer}.note{font-size:11px;color:#87919c}
+    footer{position:relative;z-index:2;padding:30px var(--pad);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#7f8994;font-size:10px;letter-spacing:.1em}
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}.reveal.in{opacity:1;transform:none}
+    @media(max-width:760px){header{padding:17px 22px}.menu{display:block}nav{display:none;position:absolute;top:65px;left:0;width:100%;padding:24px;background:rgba(8,11,16,.96);flex-direction:column;align-items:flex-start}nav.open{display:flex}.chapter{padding:115px 24px 90px;min-height:92vh}.chapter-inner{max-width:100%}.split,.contact-wrap{grid-template-columns:1fr;gap:35px}.service-grid{grid-template-columns:1fr 1fr}.stats{gap:20px}.stat strong{font-size:24px}.scroll-note{left:24px}.chapter .ghost{font-size:100px;bottom:5vh}.right{margin:0}.hero{align-items:flex-end;padding-bottom:17vh}h1{font-size:clamp(48px,14vw,76px)}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{transition:none}}
   </style>
 </head>
 <body>
-
-  <div class="progress-bar" id="progress"></div>
-  <div class="scroll-hint" id="hint">↓ Scroll</div>
-
-  <div id="canvas-container"></div>
-
-  <div class="scroll-content">
-    <!-- Section 1 -->
-    <section>
-      <div class="text-block" data-index="0">
-        <h1>Modélisation 3D</h1>
-        <p>Un objet prend forme sous tes yeux. Chaque pixel de scroll fait avancer la sculpture.</p>
-      </div>
-    </section>
-
-    <!-- Section 2 -->
-    <section>
-      <div class="text-block" data-index="1">
-        <h1>Scroll Scrub</h1>
-        <p>Le mouvement n’est plus linéaire. Tu contrôles le temps de l’animation avec ton doigt ou ta molette.</p>
-      </div>
-    </section>
-
-    <!-- Section 3 -->
-    <section>
-      <div class="text-block" data-index="2">
-        <h1>Storytelling</h1>
-        <p>Le récit se dévoile au rythme de ta descente. L’objet tourne, s’approche, se révèle.</p>
-      </div>
-    </section>
-
-    <!-- Section 4 -->
-    <section>
-      <div class="text-block" data-index="3">
-        <h1>Immersion</h1>
-        <p>La caméra se rapproche. Les détails apparaissent. Tu es maintenant à l’intérieur de la forme.</p>
-      </div>
-    </section>
-
-    <!-- Section 5 -->
-    <section>
-      <div class="text-block" data-index="4">
-        <h1>Fin de parcours</h1>
-        <p>Tu as parcouru toute la timeline. L’objet t’appartient maintenant.</p>
-      </div>
-    </section>
-  </div>
-
-  <!-- Three.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
+  <div class="progress" id="progress"></div><div id="scene" aria-hidden="true"></div><div class="grain"></div>
+  <header id="header"><a class="brand" href="#home">NDIAYE <span>DIGITAL</span></a><button class="menu" id="menu" aria-label="Open menu">☰</button><nav id="nav"><a href="#expertise" data-fr="Expertises" data-en="Expertise">Expertises</a><a href="#vision" data-fr="Vision" data-en="Vision">Vision</a><a href="#projets" data-fr="Projets" data-en="Projects">Projets</a><a href="#contact" data-fr="Contact" data-en="Contact">Contact</a><a class="nav-cta" href="#devis" data-fr="Demander un devis" data-en="Request a quote">Demander un devis</a><button class="lang" id="lang">EN</button></nav></header>
+  <main>
+    <section class="chapter hero" id="home"><div class="chapter-inner reveal"><div class="eyebrow" data-fr="Bâtir · Imaginer · Transformer" data-en="Build · Imagine · Transform">Bâtir · Imaginer · Transformer</div><h1 data-fr="L'avenir prend <em>forme.</em>" data-en="The future takes <em>shape.</em>">L'avenir prend <em>forme.</em></h1><p data-fr="Construction, architecture, rénovation et immobilier — une vision globale du bâtiment, portée par l'innovation et la précision." data-en="Construction, architecture, renovation and real estate — a complete vision of the built environment, driven by innovation and precision.">Construction, architecture, rénovation et immobilier — une vision globale du bâtiment, portée par l'innovation et la précision.</p><div class="actions"><a class="btn primary" href="#expertise" data-fr="Explorer nos expertises" data-en="Explore our expertise">Explorer nos expertises</a><a class="btn" href="#contact" data-fr="Parlons de votre projet" data-en="Discuss your project">Parlons de votre projet</a></div></div><div class="scroll-note" data-fr="Défiler pour découvrir" data-en="Scroll to discover">Défiler pour découvrir</div></section>
+    <section class="chapter" id="expertise"><div class="split"><div class="chapter-inner reveal"><div class="eyebrow" data-fr="Nos domaines" data-en="What we do">Nos domaines</div><h2 data-fr="Une expertise.<br><em>Plusieurs horizons.</em>" data-en="One expertise.<br><em>Many horizons.</em>">Une expertise.<br><em>Plusieurs horizons.</em></h2><p data-fr="De la première esquisse à la livraison, chaque étape mérite une approche réfléchie, technique et esthétique." data-en="From the first sketch to delivery, every stage deserves a thoughtful, technical and aesthetic approach.">De la première esquisse à la livraison, chaque étape mérite une approche réfléchie, technique et esthétique.</p></div><div class="service-grid reveal"><article class="service"><small>01 / BUILD</small><h3 data-fr="Construction" data-en="Construction">Construction</h3><p data-fr="Des espaces conçus pour durer." data-en="Spaces designed to last.">Des espaces conçus pour durer.</p></article><article class="service"><small>02 / DESIGN</small><h3 data-fr="Architecture" data-en="Architecture">Architecture</h3><p data-fr="Des idées transformées en plans." data-en="Ideas translated into plans.">Des idées transformées en plans.</p></article><article class="service"><small>03 / RENEW</small><h3 data-fr="Rénovation" data-en="Renovation">Rénovation</h3><p data-fr="Révéler le potentiel des lieux." data-en="Unlocking the potential of spaces.">Révéler le potentiel des lieux.</p></article><article class="service"><small>04 / PROPERTY</small><h3 data-fr="Immobilier" data-en="Real estate">Immobilier</h3><p data-fr="Penser les lieux de vie et d'avenir." data-en="Shaping places to live and grow.">Penser les lieux de vie et d'avenir.</p></article><article class="service"><small>05 / VISUAL</small><h3 data-fr="Modélisation 3D" data-en="3D visualization">Modélisation 3D</h3><p data-fr="Visualiser avant de construire." data-en="See it before it is built.">Visualiser avant de construire.</p></article><article class="service"><small>06 / PROJECT</small><h3 data-fr="Suivi de projet" data-en="Project tracking">Suivi de projet</h3><p data-fr="Garder une vision claire des étapes." data-en="Keep every stage in clear view.">Garder une vision claire des étapes.</p></article></div></div><div class="ghost">01</div></section>
+    <section class="chapter" id="vision"><div class="chapter-inner reveal"><div class="eyebrow" data-fr="Notre approche" data-en="Our approach">Notre approche</div><h2 data-fr="Du concept à la <em>réalité.</em>" data-en="From concept to <em>reality.</em>">Du concept à la <em>réalité.</em></h2><p data-fr="Nous imaginons une expérience du bâtiment où la créativité rencontre la méthode. Visualisation 3D, préparation, coordination et suivi : chaque décision devient plus lisible." data-en="We envision a built-environment experience where creativity meets method. 3D visualization, planning, coordination and tracking make every decision clearer.">Nous imaginons une expérience du bâtiment où la créativité rencontre la méthode. Visualisation 3D, préparation, coordination et suivi : chaque décision devient plus lisible.</p><div class="stats"><div class="stat"><strong>3D</strong><span data-fr="Visualisation" data-en="Visualization">Visualisation</span></div><div class="stat"><strong>360°</strong><span data-fr="Vision globale" data-en="Full perspective">Vision globale</span></div><div class="stat"><strong>01→∞</strong><span data-fr="De l'idée au projet" data-en="Idea to project">De l'idée au projet</span></div></div></div><div class="ghost">02</div></section>
+    <section class="chapter" id="projets"><div class="split"><div class="chapter-inner reveal"><div class="eyebrow" data-fr="Portfolio" data-en="Portfolio">Portfolio</div><h2 data-fr="Chaque projet<br>commence par une <em>vision.</em>" data-en="Every project<br>begins with a <em>vision.</em>">Chaque projet<br>commence par une <em>vision.</em></h2><p data-fr="Un espace pour présenter vos réalisations, études architecturales, rénovations et visualisations 3D. Les projets réels seront ajoutés au fur et à mesure." data-en="A space to showcase completed work, architectural studies, renovations and 3D visualizations. Real projects can be added as they become available.">Un espace pour présenter vos réalisations, études architecturales, rénovations et visualisations 3D. Les projets réels seront ajoutés au fur et à mesure.</p></div><div class="project-panel reveal"><div class="eyebrow" data-fr="Votre prochain projet" data-en="Your next project">Votre prochain projet</div><h3 data-fr="Donnons vie à vos idées." data-en="Let's bring your ideas to life.">Donnons vie à vos idées.</h3><p data-fr="Décrivez votre besoin et échangeons sur les possibilités, le calendrier et les prochaines étapes." data-en="Tell us what you need and let's discuss possibilities, timing and next steps.">Décrivez votre besoin et échangeons sur les possibilités, le calendrier et les prochaines étapes.</p><a class="btn primary" href="#devis" data-fr="Présenter mon projet" data-en="Present my project">Présenter mon projet</a></div></div><div class="ghost">03</div></section>
+    <section class="chapter" id="devis"><div class="contact-wrap"><div class="chapter-inner reveal"><div class="eyebrow" data-fr="Démarrons ensemble" data-en="Let's get started">Démarrons ensemble</div><h2 data-fr="Votre projet mérite une <em>vision claire.</em>" data-en="Your project deserves a <em>clear vision.</em>">Votre projet mérite une <em>vision claire.</em></h2><p data-fr="Partagez les grandes lignes de votre projet. Ce formulaire prépare un message que vous pourrez envoyer par e-mail ou WhatsApp après configuration de vos coordonnées." data-en="Share the outline of your project. This form prepares a message you can send by email or WhatsApp once your contact details are configured.">Partagez les grandes lignes de votre projet. Ce formulaire prépare un message que vous pourrez envoyer par e-mail ou WhatsApp après configuration de vos coordonnées.</p></div><form class="form reveal" id="quote"><input name="name" required placeholder="Nom / Name"><input name="email" type="email" placeholder="E-mail"><select name="service" required><option value="" data-fr="Type de projet" data-en="Project type">Type de projet</option><option>Construction</option><option>Architecture</option><option>Rénovation / Renovation</option><option>Immobilier / Real estate</option><option>Modélisation 3D / 3D modeling</option><option>Autre / Other</option></select><textarea name="message" required placeholder="Parlez-nous de votre projet / Tell us about your project"></textarea><button class="btn primary" type="submit" data-fr="Préparer ma demande" data-en="Prepare my request">Préparer ma demande</button><div class="note" id="form-note" role="status">Aucun envoi automatique : vos coordonnées de contact seront ajoutées après validation.</div></form></div></section>
+    <section class="chapter" id="contact"><div class="chapter-inner center reveal"><div class="eyebrow" data-fr="La prochaine étape commence ici" data-en="The next step starts here">La prochaine étape commence ici</div><h2 data-fr="Construisons<br><em>la suite.</em>" data-en="Let's build<br><em>what's next.</em>">Construisons<br><em>la suite.</em></h2><p data-fr="NDIAYE DIGITAL — Construction · Architecture · Innovation 3D" data-en="NDIAYE DIGITAL — Construction · Architecture · 3D Innovation">NDIAYE DIGITAL — Construction · Architecture · Innovation 3D</p><a class="btn primary" href="#devis" data-fr="Demander un devis" data-en="Request a quote">Demander un devis</a></div></section>
+  </main>
+  <footer><span>© <span id="year"></span> NDIAYE DIGITAL</span><span data-fr="CONSTRUCTION · ARCHITECTURE · 3D" data-en="CONSTRUCTION · ARCHITECTURE · 3D">CONSTRUCTION · ARCHITECTURE · 3D</span><a href="#home">BACK TO TOP ↑</a></footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
   <script>
-    // === Setup Three.js ===
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0a0f);
-
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 0, 6);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    // Lumières
-    const ambientLight = new THREE.AmbientLight(0x404060, 0.6);
-    scene.add(ambientLight);
-
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    directionalLight.position.set(5, 8, 5);
-    scene.add(directionalLight);
-
-    const pointLight = new THREE.PointLight(0x6366f1, 1.5, 20);
-    pointLight.position.set(-3, 2, 4);
-    scene.add(pointLight);
-
-    // === Géométrie principale (objet 3D) ===
-    const geometry = new THREE.TorusKnotGeometry(1.2, 0.38, 180, 24);
-    const material = new THREE.MeshStandardMaterial({
-      color: 0x8b5cf6,
-      metalness: 0.7,
-      roughness: 0.25,
-      emissive: 0x1e1b4b,
-      emissiveIntensity: 0.15
-    });
-    const mesh = new THREE.Mesh(geometry, material);
-    scene.add(mesh);
-
-    // Deuxième objet plus petit
-    const geo2 = new THREE.OctahedronGeometry(0.55, 0);
-    const mat2 = new THREE.MeshStandardMaterial({
-      color: 0x22d3ee,
-      metalness: 0.9,
-      roughness: 0.15
-    });
-    const mesh2 = new THREE.Mesh(geo2, mat2);
-    mesh2.position.set(2.2, 1.1, 0);
-    scene.add(mesh2);
-
-    // Particules de fond
-    const particlesGeo = new THREE.BufferGeometry();
-    const particlesCount = 400;
-    const posArray = new Float32Array(particlesCount * 3);
-    for (let i = 0; i < particlesCount * 3; i++) {
-      posArray[i] = (Math.random() - 0.5) * 25;
+  (()=>{const host=document.getElementById('scene');if(!window.THREE){host.style.background='radial-gradient(ellipse at 72% 45%,#263443 0%,#080b10 65%)';return}
+    const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x080b10,.035);
+    const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(8,6,13);
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0xb8d2ed,0x171c24,2));const key=new THREE.DirectionalLight(0xffdfad,3.2);key.position.set(5,9,7);scene.add(key);const rim=new THREE.PointLight(0x6c9dc8,30,28);rim.position.set(-6,4,-5);scene.add(rim);
+    const building=new THREE.Group();scene.add(building);const mat=new THREE.MeshStandardMaterial({color:0x9daab5,metalness:.55,roughness:.28});const dark=new THREE.MeshStandardMaterial({color:0x182737,metalness:.65,roughness:.22});const glass=new THREE.MeshPhysicalMaterial({color:0x6c9bb2,metalness:.7,roughness:.12,transparent:true,opacity:.82});const gold=new THREE.MeshStandardMaterial({color:0xd6b477,metalness:.8,roughness:.2,emissive:0x33230c,emissiveIntensity:.3});
+    const base=new THREE.Mesh(new THREE.BoxGeometry(5.2,.28,4.2),dark);base.position.y=.14;building.add(base);
+    const tower=new THREE.Group();building.add(tower);const floors=7;
+    for(let i=0;i<floors;i++){const floor=new THREE.Group();floor.position.y=.38+i*.82;tower.add(floor);const slab=new THREE.Mesh(new THREE.BoxGeometry(4.6,.12,3.7),mat);floor.add(slab);const core=new THREE.Mesh(new THREE.BoxGeometry(3.9,.67,3.1),glass);core.position.y=.39;floor.add(core);
+      for(let x=-1;x<=1;x++){const mullion=new THREE.Mesh(new THREE.BoxGeometry(.045,.66,3.15),gold);mullion.position.set(x*1.25,.39,0);floor.add(mullion)}
+      const front=new THREE.Mesh(new THREE.BoxGeometry(3.95,.05,.06),gold);front.position.set(0,.7,1.58);floor.add(front);
     }
-    particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-    const particlesMat = new THREE.PointsMaterial({
-      size: 0.035,
-      color: 0x6366f1,
-      transparent: true,
-      opacity: 0.6
-    });
-    const particles = new THREE.Points(particlesGeo, particlesMat);
-    scene.add(particles);
-
-    // === Scroll logic ===
-    let scrollProgress = 0;
-
-    function updateFromScroll() {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      scrollProgress = Math.min(Math.max(scrollTop / docHeight, 0), 1);
-
-      // Barre de progression
-      document.getElementById('progress').style.width = (scrollProgress * 100) + '%';
-
-      // Cache le hint après le premier scroll
-      if (scrollProgress > 0.02) {
-        document.getElementById('hint').style.opacity = '0';
-      }
-
-      // === SCRUB 3D ===
-      mesh.rotation.x = scrollProgress * Math.PI * 2.2;
-      mesh.rotation.y = scrollProgress * Math.PI * 3.5;
-
-      mesh.position.z = scrollProgress * -2.5;
-      mesh.scale.setScalar(1 + scrollProgress * 0.45);
-
-      mesh2.rotation.x = -scrollProgress * Math.PI * 4;
-      mesh2.rotation.z = scrollProgress * Math.PI * 2;
-      mesh2.position.x = 2.2 - scrollProgress * 3.5;
-      mesh2.position.y = 1.1 - scrollProgress * 0.8;
-
-      camera.position.z = 6 - scrollProgress * 2.8;
-      camera.position.y = scrollProgress * 0.9;
-      camera.lookAt(0, 0, 0);
-
-      particles.rotation.y = scrollProgress * 0.6;
-    }
-
-    // Texte qui apparaît
-    const textBlocks = document.querySelectorAll('.text-block');
-    function updateTexts() {
-      textBlocks.forEach((block, i) => {
-        const sectionStart = i / textBlocks.length;
-        const sectionEnd = (i + 1) / textBlocks.length;
-        if (scrollProgress >= sectionStart - 0.05 && scrollProgress <= sectionEnd + 0.1) {
-          block.classList.add('visible');
-        } else {
-          block.classList.remove('visible');
-        }
-      });
-    }
-
-    window.addEventListener('scroll', () => {
-      updateFromScroll();
-      updateTexts();
-    });
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    function animate() {
-      requestAnimationFrame(animate);
-      mesh.rotation.z += 0.002;
-      renderer.render(scene, camera);
-    }
-
-    updateFromScroll();
-    updateTexts();
-    animate();
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(4.85,.18,3.95),gold);roof.position.y=.38+floors*.82;building.add(roof);
+    const podium=new THREE.Mesh(new THREE.BoxGeometry(5.5,.75,4.5),dark);podium.position.set(0,.52,0);building.add(podium);
+    for(let i=0;i<8;i++){const column=new THREE.Mesh(new THREE.BoxGeometry(.12,.7,.12),gold);column.position.set(-2.3+i*.65,.9,2.12);building.add(column)}
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x090e15,metalness:.25,roughness:.8}));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;scene.add(ground);
+    const grid=new THREE.GridHelper(60,60,0x344454,0x1b2935);grid.position.y=0;scene.add(grid);
+    const particlesGeo=new THREE.BufferGeometry(),count=600,positions=new Float32Array(count*3);for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*35;positions[i*3+1]=Math.random()*16;positions[i*3+2]=(Math.random()-.5)*35}particlesGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));const particles=new THREE.Points(particlesGeo,new THREE.PointsMaterial({color:0xd6b477,size:.035,transparent:true,opacity:.55}));scene.add(particles);
+    const smooth={p:0},target={p:0};let last=0;
+    function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+    function onScroll(){const max=document.documentElement.scrollHeight-innerHeight;target.p=max>0?scrollY/max:0;document.getElementById('progress').style.width=(target.p*100)+'%';document.getElementById('header').classList.toggle('scrolled',scrollY>25)}addEventListener('scroll',onScroll,{passive:true});onScroll();
+    function frame(t){requestAnimationFrame(frame);smooth.p+=(target.p-smooth.p)*.075;const p=smooth.p;building.rotation.y=.28+ p*Math.PI*1.45;building.position.y=-.3+Math.sin(p*Math.PI)*.35;const scale=.72+p*.28;building.scale.setScalar(scale);camera.position.x=8-p*10;camera.position.y=5.5+Math.sin(p*Math.PI*2)*1.4;camera.position.z=13-p*4;camera.lookAt(0,2.8,0);particles.rotation.y=t*.000025+p*.45;renderer.render(scene,camera)}requestAnimationFrame(frame);
+    const blocks=document.querySelectorAll('.reveal');const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.16});blocks.forEach(b=>io.observe(b));
+    document.getElementById('year').textContent=new Date().getFullYear();
+    const menu=document.getElementById('menu'),nav=document.getElementById('nav');menu.addEventListener('click',()=>nav.classList.toggle('open'));nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+    let language='fr';document.getElementById('lang').addEventListener('click',()=>{language=language==='fr'?'en':'fr';document.documentElement.lang=language;document.getElementById('lang').textContent=language==='fr'?'EN':'FR';document.querySelectorAll('[data-fr][data-en]').forEach(el=>{el.innerHTML=el.dataset[language]});document.querySelectorAll('input,textarea').forEach(el=>{if(el.name==='name')el.placeholder=language==='fr'?'Nom':'Name';if(el.name==='email')el.placeholder='E-mail';if(el.name==='message')el.placeholder=language==='fr'?'Parlez-nous de votre projet':'Tell us about your project'});});
+    document.getElementById('quote').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);const body=['NDIAYE DIGITAL — Project request','Name: '+d.get('name'),'Email: '+d.get('email'),'Project: '+d.get('service'),'Details: '+d.get('message')].join('\n');const note=document.getElementById('form-note');note.textContent=language==='fr'?'Votre demande est prête. La fonction d’envoi sera activée après ajout des coordonnées officielles.':'Your request is ready. Sending will be enabled after official contact details are added.';const blob=new Blob([body],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ndiaye-digital-demande-projet.txt';a.click();URL.revokeObjectURL(url)});
+  })();
   </script>
-</body>
-</html>
+</body></html>
